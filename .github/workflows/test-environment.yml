@@ -43,13 +43,14 @@ jobs:
         shell: bash -el {0}
     steps:
       - uses: actions/checkout@v7
-      # As the lecture repositories set it up.
+      # As the lecture repositories set it up, but with no `python-version`:
+      # setup-miniconda would patch it into the environment file in place of
+      # the file's own Python pin, so a change to that pin would go untested.
       - name: Create the quantecon environment
         uses: conda-incubator/setup-miniconda@v4
         with:
           auto-update-conda: true
           miniconda-version: latest
-          python-version: "3.13"
           environment-file: environment.yml
           activate-environment: quantecon
       - name: Show the environment
