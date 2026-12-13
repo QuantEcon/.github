@@ -25,7 +25,7 @@ QuantEcon .github repository contains organization-level templates, environment 
   - `https://github.com/quantecon/python-lecture-sandpit.myst`
 
 ### Testing environment.yml
-- **CI**: `.github/workflows/test-environment.yml` runs on Linux, macOS and Windows for every pull request that changes `environment.yml` or `tests/`, on pushes to `main` that do, every Sunday at 22:00 UTC, and on demand. It creates the environment, runs `tests/check_imports.py`, and builds the one-page book in `tests/smoke` with `-W --keep-going`.
+- **CI**: `.github/workflows/test-environment.yml` runs on Linux, macOS and Windows for every pull request that changes `environment.yml` or `tests/`, on pushes to `main` that do, and on demand; `test-environment-weekly.yml` also runs it every Sunday at 22:00 UTC. It creates the environment, runs `tests/check_imports.py`, and builds the one-page book in `tests/smoke` with `-W --keep-going`.
 - **Run the same checks locally**, after creating the environment:
   ```bash
   eval "$(conda shell.bash hook)" && conda activate quantecon
@@ -74,7 +74,8 @@ QuantEcon .github repository contains organization-level templates, environment 
 - `lectures/README.md`: Template for lecture repository README files
 
 ### GitHub Actions Workflows
-- **test-environment.yml**: one job each on Ubuntu, macOS and Windows; runs on pull requests and pushes to `main` that change `environment.yml` or `tests/`, weekly on Sundays, and on demand
+- **test-environment.yml**: one job each on Ubuntu, macOS and Windows; runs on pull requests and pushes to `main` that change `environment.yml` or `tests/`, and on demand
+- **test-environment-weekly.yml**: calls `test-environment.yml` every Sunday. It is separate because GitHub disables a scheduled workflow after 60 days without repository activity; that pauses only the weekly run
 
 ## Common Commands Reference
 
