@@ -1,0 +1,20 @@
+# A one-page book that the Test environment workflow builds with the
+# quantecon environment, using the theme and Sphinx extensions the lectures use.
+title: quantecon environment test
+author: QuantEcon
+
+execute:
+  execute_notebooks: force
+  timeout: 300
+
+sphinx:
+  extra_extensions:
+    - sphinx_exercise
+    - sphinx_proof
+    - sphinxcontrib.youtube
+    - sphinx_tojupyter
+    - sphinx_reredirects
+    # sphinxext.rediraffe is left out: with no redirects to make it warns.
+    # tests/check_imports.py imports it.
+  config:
+    html_theme: quantecon_book_theme

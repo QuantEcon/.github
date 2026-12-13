@@ -24,44 +24,23 @@ QuantEcon .github repository contains organization-level templates, environment 
   - `https://github.com/quantecon/lecture-python-advanced.myst` 
   - `https://github.com/quantecon/python-lecture-sandpit.myst`
 
-### Full CI Workflow Simulation
-- **Test Linux workflow locally**: Run the commands from `.github/workflows/quantecon-env-linux.yml`
-- **Complete test sequence** (each build takes 4+ minutes):
+### Testing environment.yml
+- **CI**: `.github/workflows/test-environment.yml` runs on Linux, macOS and Windows for every pull request that changes `environment.yml` or `tests/`, on pushes to `main` that do, every Sunday at 22:00 UTC, and on demand. It creates the environment, runs `tests/check_imports.py`, and builds the one-page book in `tests/smoke` with `-W --keep-going`.
+- **Run the same checks locally**, after creating the environment:
   ```bash
   eval "$(conda shell.bash hook)" && conda activate quantecon
-  
-  # Test lecture-python-programming
-  git clone https://github.com/quantecon/lecture-python-programming.myst
-  cd lecture-python-programming.myst
-  jb build lectures -W --keep-going
-  cd .. && rm -rf lecture-python-programming.myst
-  
-  # Test lecture-python  
-  git clone https://github.com/quantecon/lecture-python.myst
-  cd lecture-python.myst
-  jb build lectures -W --keep-going
-  cd .. && rm -rf lecture-python.myst
-  
-  # Test lecture-python-advanced
-  git clone https://github.com/quantecon/lecture-python-advanced.myst
-  cd lecture-python-advanced.myst
-  jb build lectures -W --keep-going
-  cd .. && rm -rf lecture-python-advanced.myst
-  
-  # Test python-lecture-sandpit
-  git clone https://github.com/quantecon/python-lecture-sandpit.myst
-  cd python-lecture-sandpit.myst
-  jb build lectures
-  cd .. && rm -rf python-lecture-sandpit.myst
+  python tests/check_imports.py
+  jb build tests/smoke -W --keep-going
   ```
-- **Total time for full workflow**: 25+ minutes (15 min setup + 4 min × 4 builds). NEVER CANCEL. Set timeout to 45+ minutes.
+- Full lecture builds are tested by each lecture repository's own CI.
 
 ## Validation
 
 - **Always test environment setup** before making changes to environment.yml:
   1. Create test environment with your changes
   2. Activate environment and verify `jupyter-book --version` works
-  3. Clone and build at least one lecture repository to verify full functionality
+  3. Run `python tests/check_imports.py` and `jb build tests/smoke -W --keep-going`
+  4. To go further, clone and build a lecture repository, as below
 - **Build validation scenario**: After any changes, always test building `lecture-python-programming.myst` as it represents the standard workflow
 - **Expected warnings**: Builds typically complete with warnings (exit code 1) - this is normal. Check for actual HTML output in `_build/html/` directory
 - **Manual verification steps**:
@@ -87,16 +66,15 @@ QuantEcon .github repository contains organization-level templates, environment 
 
 ### Key Files
 - `environment.yml`: Main conda environment specification
-- `.github/workflows/quantecon-env-*.yml`: CI workflows for Linux, macOS, Windows testing
+- `.github/workflows/test-environment.yml`: CI workflow that tests `environment.yml` on Linux, macOS and Windows
+- `tests/check_imports.py`: imports the packages the lectures build with
+- `tests/smoke/`: a one-page Jupyter Book that the workflow builds with the environment
 - `.github/dependabot.yml`: Dependabot configuration for GitHub Actions updates  
 - `FUNDING.yml`: Sponsorship configuration
 - `lectures/README.md`: Template for lecture repository README files
 
 ### GitHub Actions Workflows
-- **quantecon-env-linux.yml**: Daily testing on Ubuntu (complete workflow)
-- **quantecon-env-osx.yml**: Weekly testing on macOS (Monday)
-- **quantecon-env-win.yml**: Weekly testing on Windows (Thursday)
-- All workflows test building the same 4 lecture repositories
+- **test-environment.yml**: one job each on Ubuntu, macOS and Windows; runs on pull requests and pushes to `main` that change `environment.yml` or `tests/`, weekly on Sundays, and on demand
 
 ## Common Commands Reference
 
