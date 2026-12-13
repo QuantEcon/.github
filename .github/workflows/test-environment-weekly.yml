@@ -1,0 +1,20 @@
+name: Test environment (weekly)
+
+# Runs the environment test every week, to catch a change upstream (in a
+# package, in conda or in a runner image) between edits to environment.yml.
+# It is a workflow of its own because GitHub disables a scheduled workflow
+# after 60 days without activity in the repository: that pauses only this
+# one, and the pull request test in test-environment.yml keeps running.
+# Enable it again from the Actions tab.
+
+on:
+  schedule:
+    # Sunday 22:00 UTC, early Monday in Australia.
+    - cron: '0 22 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test-environment.yml

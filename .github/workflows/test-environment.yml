@@ -1,0 +1,68 @@
+name: Test environment
+
+# Checks that environment.yml, the shared quantecon environment, installs on
+# Linux, macOS and Windows, that the packages the lectures build with import,
+# and that it builds a one-page Jupyter Book (tests/smoke) that runs a code
+# cell and uses the lectures' Sphinx extensions. Full lecture builds are left
+# to each lecture repository's own CI.
+
+on:
+  pull_request:
+    paths:
+      - environment.yml
+      - tests/**
+      - .github/workflows/test-environment.yml
+  push:
+    branches: [main]
+    paths:
+      - environment.yml
+      - tests/**
+      - .github/workflows/test-environment.yml
+  workflow_dispatch:
+  # The weekly run, test-environment-weekly.yml, calls this workflow.
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-environment-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  environment:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+      # As the lecture repositories set it up, but with no `python-version`:
+      # setup-miniconda would patch it into the environment file in place of
+      # the file's own Python pin, so a change to that pin would go untested.
+      - name: Create the quantecon environment
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          auto-update-conda: true
+          miniconda-version: latest
+          environment-file: environment.yml
+          activate-environment: quantecon
+      - name: Show the environment
+        run: conda list
+      - name: Import the packages the lectures build with
+        run: python tests/check_imports.py
+      - name: Build a one-page Jupyter Book
+        run: jb build tests/smoke -W --keep-going
+      - name: Upload the build reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-reports-${{ matrix.os }}
+          path: tests/smoke/_build/html/reports
+          if-no-files-found: ignore
